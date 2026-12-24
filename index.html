@@ -2,11 +2,16 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MyFinance — личные финансы</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<meta name="description" content="MyFinance — личный финансовый помощник с локальным зашифрованным хранением данных.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<title>MyFinance — личные финансы</title>
 <style>
 :root{--bg:#0b1220;--panel:#172338;--panel2:#1d2c43;--line:#30415b;--text:#eef4ff;--muted:#9aabc3;--blue:#4f8cff;--green:#32c987;--red:#ff737d;--amber:#f5bd55}
 *{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
@@ -21,14 +26,49 @@ input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid v
 @media(max-width:760px){body{padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:25px}.card{padding:14px}.value{font-size:21px}}
 @media(max-width:430px){.cards{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.tab{flex:1 1 40%}}
 
+/* MyFinance Mobile 6.0.3 — presentation-only mobile refinements */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{min-height:100vh;min-height:100dvh;}
+button,input,select{touch-action:manipulation;}
+@media(max-width:600px){
+ body{padding:10px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(14px,env(safe-area-inset-bottom));}
+ .app{width:100%;max-width:none;}
+ header{align-items:flex-start;margin:4px 0 14px;gap:8px;}
+ header h1{font-size:24px;}
+ header>span.badge{font-size:11px;max-width:100%;}
+ nav{position:sticky;top:0;z-index:30;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:7px;margin:0 -10px 14px;padding:8px 10px 10px;background:var(--bg);scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
+ .tab{flex:0 0 auto;width:auto;min-height:44px;padding:10px 13px;white-space:nowrap;scroll-snap-align:start;}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+ .card,.panel{padding:14px;margin-bottom:12px;border-radius:12px;}
+ .card p{font-size:12px;line-height:1.3;}
+ .value{font-size:clamp(17px,5vw,21px);overflow-wrap:anywhere;}
+ .grid{grid-template-columns:minmax(0,1fr);gap:10px;}
+ .formgrid{grid-template-columns:minmax(0,1fr);gap:10px;}
+ .full{grid-column:auto;}
+ input,select,button{min-height:46px;font-size:16px;}
+ label{font-size:13px;margin:4px 0 7px;}
+ .row{gap:8px;}
+ .actions{flex-wrap:wrap;}
+ .actions button{min-height:40px;flex:1 1 auto;}
+ .item{overflow-wrap:anywhere;}
+ #securityGate{padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));}
+ #securityCard{padding:20px;width:min(100%,420px);}
+}
+@media(max-width:360px){
+ body{padding-left:8px;padding-right:8px;}
+ .cards{gap:7px;}
+ .card,.panel{padding:12px;}
+ .value{font-size:17px;}
+ .tab{padding:9px 11px;font-size:14px;}
+}
+
 #securityGate{position:fixed;inset:0;z-index:9999;background:rgba(5,10,20,.97);display:flex;align-items:center;justify-content:center;padding:18px}
 #securityCard{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 20px 70px #0008}
 #securityCard h2{margin-bottom:8px}#securityCard input{margin:6px 0 12px}#securityMessage{min-height:22px;color:var(--amber);font-size:13px;line-height:1.4}
-
 </style>
 </head>
 <body>
-<div id="securityGate"><div id="securityCard"><h2 id="securityTitle">Защита MyFinance</h2><p id="securityDescription">Подготовка защищённого хранилища…</p><form id="securityForm"><label for="securityPassword">Пароль</label><input id="securityPassword" type="password" autocomplete="current-password" required minlength="10" placeholder="Не менее 10 символов"><div id="confirmPasswordWrap" class="hidden"><label for="securityPasswordConfirm">Повтори пароль</label><input id="securityPasswordConfirm" type="password" autocomplete="new-password" minlength="10" placeholder="Повтори пароль"></div><div id="securityMessage"></div><button id="securitySubmit" type="submit">Продолжить</button></form><p class="note">Пароль не отправляется в интернет. Если забудешь его, восстановить зашифрованные данные будет невозможно.</p></div></div>
+<div id="securityGate"><div id="securityCard"><h2 id="securityTitle">Защита MyFinance</h2><p id="securityDescription">Подготовка защищённого хранилища…</p><form id="securityForm"><label for="securityPassword">Пароль</label><input id="securityPassword" type="password" autocomplete="current-password" required minlength="10" placeholder="Не менее 10 символов"><div id="confirmPasswordWrap" class="hidden"><label for="securityPasswordConfirm">Повтори пароль</label><input id="securityPasswordConfirm" type="password" autocomplete="new-password" minlength="10" placeholder="Повтори пароль"></div><div id="securityMessage"></div><button id="securitySubmit" type="submit">Продолжить</button></form><div id="recoveryActions" class="hidden" style="margin-top:12px"><button type="button" class="secondary" id="recoveryExportBtn">Скачать зашифрованную копию (myFinance_secure_v1)</button></div><p class="note">Пароль не отправляется в интернет. Если забудешь его, восстановить зашифрованные данные будет невозможно.</p></div></div>
 <div class="app" id="mainApp" style="visibility:hidden">
 <header><div><h1>MyFinance 💰</h1><p style="margin:6px 0 0">Гибкая система управления личными финансами</p></div><span class="badge">Данные хранятся в этом браузере</span></header>
 <nav>
@@ -96,6 +136,7 @@ const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOff
 const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(Number(n)||0);
 const monthKey=d=>(d||'').slice(0,7);
 function defaults(){return {transactions:[],transfers:[],pots:[],budgets:{},debts:[],debtHistory:[],settings:{payday:'',expectedIncome:0}}}
+function cloneData(value){return JSON.parse(JSON.stringify(value))}
 function loadLegacyData(){
  try{const saved=localStorage.getItem(KEY);if(saved){return normalizeData(JSON.parse(saved));}
  const old=JSON.parse(localStorage.getItem(OLD_KEY)||'[]');return normalizeData({...defaults(),transactions:Array.isArray(old)?old:[]});}
@@ -113,13 +154,66 @@ async function encryptData(payload,key,salt){
  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(payload)));
  return {app:'MyFinance',format:'encrypted-v2',kdf:'PBKDF2-SHA-256',iterations:CURRENT_KDF_ITERATIONS,cipher:'AES-256-GCM',salt:bytesToB64(salt),iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(encrypted))};
 }
-function normalizeData(value){
+function parseStrictNumericString(trimmed){
+ const groupedMatch=/^([+-]?)(\d{1,3}(?: \d{3})+)(?:[.,](\d+))?$/.exec(trimmed);
+ if(groupedMatch){
+  const sign=groupedMatch[1]||'';
+  const intPart=groupedMatch[2].replace(/ /g,'');
+  const fracPart=groupedMatch[3]?`.${groupedMatch[3]}`:'';
+  return Number(`${sign}${intPart}${fracPart}`);
+ }
+ if(/ \S|\S /.test(trimmed))return NaN;
+ const plainNormalized=trimmed.replace(',','.');
+ if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(plainNormalized))return NaN;
+ return Number(plainNormalized);
+}
+function parseStrictNonNegativeNumber(raw,fieldLabel,index,{allowNullOrUndefinedAsZero=false}={}){
+ if(raw===undefined||raw===null){
+  if(allowNullOrUndefinedAsZero)return 0;
+  throw new Error(`Цель #${index+1}: отсутствует поле ${fieldLabel}.`);
+ }
+ if(typeof raw==='boolean'||typeof raw==='object'){
+  throw new Error(`Цель #${index+1}: недопустимый тип поля ${fieldLabel}.`);
+ }
+ let valueToCheck=raw;
+ if(typeof raw==='string'){
+  const trimmed=raw.trim();
+  if(!trimmed)throw new Error(`Цель #${index+1}: пустое значение поля ${fieldLabel}.`);
+  valueToCheck=parseStrictNumericString(trimmed);
+ }else if(typeof raw!=='number'){
+  throw new Error(`Цель #${index+1}: недопустимый тип поля ${fieldLabel}.`);
+ }
+ if(!Number.isFinite(valueToCheck)||valueToCheck<0){
+  throw new Error(`Цель #${index+1}: некорректное значение ${fieldLabel}.`);
+ }
+ return valueToCheck;
+}
+function normalizePots(pots){
+ if(!Array.isArray(pots))throw new Error('Повреждён раздел данных: pots.');
+ return pots.map((pot,index)=>{
+  if(!pot||typeof pot!=='object'||Array.isArray(pot))throw new Error(`Цель #${index+1}: неверная структура объекта.`);
+  if(typeof pot.name!=='string'||!pot.name.trim())throw new Error(`Цель #${index+1}: отсутствует название.`);
+  const balance=parseStrictNonNegativeNumber(pot.balance,'balance',index,{allowNullOrUndefinedAsZero:false});
+  const target=parseStrictNonNegativeNumber(pot.target,'target',index,{allowNullOrUndefinedAsZero:true});
+  return {...pot,name:pot.name.trim(),balance,target};
+ });
+}
+function normalizeData(value,{strictObjects=false}={}){
  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('В резервной копии неверная структура данных.');
  const base=defaults();
  const result={...base,...value};
  for(const field of ['transactions','transfers','pots','debts','debtHistory'])if(!Array.isArray(result[field]))throw new Error('Повреждён раздел данных: '+field);
- if(!result.budgets||typeof result.budgets!=='object'||Array.isArray(result.budgets))result.budgets={};
- result.settings={...base.settings,...(result.settings&&typeof result.settings==='object'?result.settings:{})};
+ result.pots=normalizePots(result.pots);
+ if(!result.budgets||typeof result.budgets!=='object'||Array.isArray(result.budgets)){
+  if(strictObjects)throw new Error('Повреждён раздел данных: budgets.');
+  result.budgets={};
+ }
+ if(!result.settings||typeof result.settings!=='object'||Array.isArray(result.settings)){
+  if(strictObjects)throw new Error('Повреждён раздел данных: settings.');
+  result.settings={...base.settings};
+ }else{
+  result.settings={...base.settings,...result.settings};
+ }
  return result;
 }
 async function decryptEnvelope(envelope,password){
@@ -132,7 +226,63 @@ async function decryptEnvelope(envelope,password){
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
  return {data:normalizeData(JSON.parse(new TextDecoder().decode(plain))),key,salt};
 }
-let cryptoKey=null,saveChain=Promise.resolve();
+function toMoneyCents(value){
+ const num=Number(value);
+ if(!Number.isFinite(num))return NaN;
+ return Math.round((num+Number.EPSILON)*100);
+}
+function normalizePaymentId(value){
+ if(value===undefined||value===null||typeof value==='boolean'||typeof value==='object')return null;
+ if(typeof value==='number'){
+  if(!Number.isFinite(value)||!Number.isSafeInteger(value))return null;
+  return String(value);
+ }
+ if(typeof value==='string'){
+  const trimmed=value.trim();
+  if(!trimmed)return null;
+  return trimmed;
+ }
+ return null;
+}
+function parsePositiveAmount(raw,index){
+ if(raw===undefined||raw===null)throw new Error(`Повреждена запись истории погашений #${index+1}: отсутствует сумма.`);
+ if(typeof raw==='boolean'||typeof raw==='object')throw new Error(`Повреждена запись истории погашений #${index+1}: недопустимый тип суммы.`);
+ let value=raw;
+ if(typeof raw==='string'){
+  const trimmed=raw.trim();
+  if(!trimmed)throw new Error(`Повреждена запись истории погашений #${index+1}: пустая сумма.`);
+  value=parseStrictNumericString(trimmed);
+ }else if(typeof raw!=='number'){
+  throw new Error(`Повреждена запись истории погашений #${index+1}: недопустимый тип суммы.`);
+ }
+ if(!Number.isFinite(value)||value<=0)throw new Error(`Повреждена запись истории погашений #${index+1}: некорректная сумма.`);
+ return value;
+}
+let cryptoKey=null,saveChain=Promise.resolve(),mutationChain=Promise.resolve();
+async function exportSecureBackup(){
+ try{
+  await saveChain.catch(()=>{});
+  const raw=localStorage.getItem(SECURE_KEY);
+  if(!raw)throw new Error('Защищённое хранилище не найдено.');
+  const parsed=JSON.parse(raw);
+  if(!parsed||!['encrypted-v1','encrypted-v2'].includes(parsed.format)){
+   throw new Error('Формат хранилища не распознан.');
+  }
+  const blob=new Blob([raw],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='myfinance-encrypted-backup-'+today()+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(err){
+  alert('Не удалось создать резервную копию: '+err.message);
+ }
+}
+$('exportBtn').addEventListener('click',exportSecureBackup);
+$('recoveryExportBtn').addEventListener('click',exportSecureBackup);
 function showSecurityForm(mode,message=''){
  return new Promise(resolve=>{
   const gate=$('securityGate'),form=$('securityForm'),confirmWrap=$('confirmPasswordWrap');
@@ -161,7 +311,6 @@ async function unlockOrCreate(){
  const salt=crypto.getRandomValues(new Uint8Array(16));
  const key=await deriveEncryptionKey(password,salt);
  const envelope=await encryptData(legacy,key,salt);
- // Write and verify ciphertext before deleting any old plaintext records.
  localStorage.setItem(SECURE_KEY,JSON.stringify(envelope));
  const verify=JSON.parse(localStorage.getItem(SECURE_KEY));
  await decryptEnvelope(verify,password);
@@ -172,8 +321,6 @@ async function unlockOrCreate(){
 async function startApp(){
  try{
   let data=normalizeData(await unlockOrCreate());
-  // Generate IDs that cannot collide with existing records, even when several
-  // records are created within the same millisecond.
   let lastGeneratedId=0;
   function nextId(){
    const collections=['transactions','transfers','pots','debts','debtHistory'];
@@ -187,15 +334,25 @@ async function startApp(){
    lastGeneratedId=Math.max(Date.now(),maxExisting+1,lastGeneratedId+1);
    return lastGeneratedId;
   }
-  function migrateDebtPayments(){
-   if(data.debtHistoryMigrated)return false;
-   data.debtHistory=data.debtHistory||[];data.transactions=data.transactions||[];
-   data.debtHistory.forEach((p,i)=>{data.transactions.push({id:nextId(),debtPaymentId:p.id,type:p.type==='owe'?'expense':'income',amount:Number(p.amount)||0,category:'Возврат долга',date:p.date||today(),note:(p.type==='owe'?'Возврат долга: ':'Возврат долга от: ')+(p.person||'без имени')});});
-   data.debtHistoryMigrated=true;return true;
+  function nextDraftId(draft,reservedIds=null){
+   const collections=['transactions','transfers','pots','debts','debtHistory'];
+   let maxExisting=0;
+   for(const name of collections){
+    const items=Array.isArray(draft[name])?draft[name]:[];
+    for(const item of items){
+     const id=Number(item&&item.id);
+     if(Number.isSafeInteger(id)&&id>maxExisting)maxExisting=id;
+    }
+   }
+   let candidate=Math.max(Date.now(),maxExisting+1,lastGeneratedId+1);
+   if(reservedIds){
+    while(reservedIds.has(candidate))candidate+=1;
+    reservedIds.add(candidate);
+   }
+   lastGeneratedId=candidate;
+   return candidate;
   }
-  async function persist(){
-   render();
-   const snapshot=JSON.parse(JSON.stringify(data));
+  async function persistSnapshot(snapshot){
    const task=saveChain.catch(()=>{}).then(async()=>{
     const current=JSON.parse(localStorage.getItem(SECURE_KEY)||'null');
     if(!current||!current.salt)throw new Error('Защищённое хранилище не найдено.');
@@ -203,9 +360,128 @@ async function startApp(){
     localStorage.setItem(SECURE_KEY,JSON.stringify(envelope));
    });
    saveChain=task;
-   try{await task}catch(e){alert('Не удалось сохранить данные. Не закрывай приложение. Проверь свободное место и сделай резервную копию после восстановления.');throw e;}
+   try{
+    await task;
+   }catch(e){
+    alert('Не удалось сохранить данные. Не закрывай приложение. Проверь свободное место и сделай резервную копию после восстановления.');
+    throw e;
+   }
   }
-  if(migrateDebtPayments())await persist();
+  function commitMutation(mutator,options={}){
+   const {shouldRender=true}=options;
+   const run=mutationChain.catch(()=>{}).then(async()=>{
+    let beforeMutation,candidate,nextState,snapshot;
+    try{
+     beforeMutation=cloneData(data);
+     candidate=cloneData(data);
+     const result=await mutator(candidate);
+     if(result===false){
+      data=beforeMutation;
+      return {ok:false,cancelled:true};
+     }
+     nextState=result&&typeof result==='object'&&result.__replaceState?result.value:candidate;
+     snapshot=cloneData(nextState);
+    }catch(e){
+     if(beforeMutation!==undefined)data=beforeMutation;
+     if(shouldRender){try{render()}catch(_){}}
+     return {ok:false,stage:'snapshot_or_mutate',error:e};
+    }
+    try{
+     await persistSnapshot(snapshot);
+    }catch(e){
+     data=beforeMutation;
+     if(shouldRender){try{render()}catch(_){}}
+     return {ok:false,stage:'persist',error:e};
+    }
+    data=nextState;
+    if(shouldRender){
+     try{render()}catch(renderErr){
+      console.error('MyFinance: ошибка отрисовки после успешного сохранения.',renderErr);
+      return {ok:true,renderError:renderErr,data};
+     }
+    }
+    return {ok:true,data};
+   });
+   mutationChain=run;
+   return run;
+  }
+  async function migrateDebtPayments(){
+   if(data.debtHistoryMigrated)return {ok:true,migrated:false};
+   let migrationError=null;
+   const res=await commitMutation((draft)=>{
+    if(draft.debtHistoryMigrated)return false;
+    if(!Object.prototype.hasOwnProperty.call(draft,'debtHistory')||draft.debtHistory===undefined){
+     draft.debtHistory=[];
+    }else if(!Array.isArray(draft.debtHistory)){
+     migrationError=new Error('Повреждён раздел данных: debtHistory.');
+     throw migrationError;
+    }
+    if(!Object.prototype.hasOwnProperty.call(draft,'transactions')||draft.transactions===undefined){
+     draft.transactions=[];
+    }else if(!Array.isArray(draft.transactions)){
+     migrationError=new Error('Повреждён раздел данных: transactions.');
+     throw migrationError;
+    }
+    const existingPaymentIds=new Set(draft.transactions.map(t=>normalizePaymentId(t&&t.debtPaymentId)).filter(id=>id!==null));
+    const seenHistoryIds=new Set();
+    const reservedIds=new Set();
+    for(const name of ['transactions','transfers','pots','debts','debtHistory']){
+     const collection=draft[name];
+     if(!Array.isArray(collection)){
+      migrationError=new Error(`Повреждён раздел данных: ${name}.`);
+      throw migrationError;
+     }
+     for(const item of collection){
+      const id=Number(item&&item.id);
+      if(Number.isSafeInteger(id))reservedIds.add(id);
+     }
+    }
+    const pendingRows=[];
+    for(let i=0;i<draft.debtHistory.length;i+=1){
+     const p=draft.debtHistory[i];
+     if(!p||typeof p!=='object'||Array.isArray(p)){
+      migrationError=new Error(`Повреждена запись истории погашений #${i+1}: неверная структура.`);
+      throw migrationError;
+     }
+     if(p.type!=='owe'&&p.type!=='owed'){
+      migrationError=new Error(`Повреждена запись истории погашений #${i+1}: некорректный тип долга.`);
+      throw migrationError;
+     }
+     let amount;
+     try{amount=parsePositiveAmount(p.amount,i);}catch(err){migrationError=err;throw err;}
+     let normId=normalizePaymentId(p.id);
+     if(!normId){
+      const generatedId=nextDraftId(draft,reservedIds);
+      p.id=generatedId;
+      normId=normalizePaymentId(generatedId);
+     }
+     if(existingPaymentIds.has(normId)||seenHistoryIds.has(normId))continue;
+     seenHistoryIds.add(normId);
+     const txId=nextDraftId(draft,reservedIds);
+     pendingRows.push({id:txId,debtPaymentId:p.id,type:p.type==='owe'?'expense':'income',amount,category:'Возврат долга',date:p.date||today(),note:(p.type==='owe'?'Возврат долга: ':'Возврат долга от: ')+(p.person||'без имени')});
+    }
+    for(const row of pendingRows)draft.transactions.push(row);
+    draft.debtHistoryMigrated=true;
+   });
+   if(!res.ok)return {ok:false,migrated:false,error:migrationError||res.error};
+   return {ok:true,migrated:!res.cancelled};
+  }
+  const migrationResult=await migrateDebtPayments();
+  if(!migrationResult||!migrationResult.ok){
+   const reason=migrationResult&&migrationResult.error&&migrationResult.error.message
+    ?migrationResult.error.message
+    :'Не удалось завершить миграцию истории погашений.';
+   $('securityTitle').textContent='Требуется восстановление данных MyFinance';
+   $('securityDescription').textContent=reason;
+   $('securityForm').style.display='none';
+   $('securityMessage').textContent='Исходные зашифрованные данные не удалены и не перезаписаны. Скачайте зашифрованный конверт перед ручной проверкой.';
+   $('recoveryActions').classList.remove('hidden');
+   $('securityGate').style.display='flex';
+   $('mainApp').style.visibility='hidden';
+   console.error('MyFinance: ошибка миграции при запуске.',migrationResult&&migrationResult.error);
+   return;
+  }
+  $('recoveryActions').classList.add('hidden');
   function currentMonth(){return today().slice(0,7)}
   function potTotal(){return data.pots.reduce((s,p)=>s+Number(p.balance||0),0)}
   function available(){return data.transactions.reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount),0)-potTotal()}
@@ -222,7 +498,7 @@ async function startApp(){
    const bEntries=Object.entries(data.budgets);$('budgetList').innerHTML=bEntries.length?bEntries.map(([cat,limit])=>{const spent=monthOps().filter(t=>t.type==='expense'&&t.category===cat).reduce((s,t)=>s+Number(t.amount),0);const pct=limit?spent/limit*100:0;const color=pct>=100?'var(--red)':pct>=70?'var(--amber)':'var(--green)';const warning=pct>=100?'<span class="red">Превышен лимит — расходы выше плана.</span>':pct>=90?'<span class="amber">Внимание: использовано 90% бюджета. Осталось совсем немного.</span>':pct>=70?'<span class="amber">Осторожно: использовано 70% бюджета. Следи за расходами.</span>':'<span class="green">В пределах бюджета.</span>';return `<div class="item"><div class="row"><strong>${safeText(cat)}</strong><span>${money(spent)} / ${money(limit)}</span></div><div class="bar"><span style="width:${Math.min(100,pct)}%;background:${color}"></span></div><small>${pct.toFixed(0)}% использовано · ${warning}</small></div>`}).join(''):'Пока нет установленных лимитов';
    $('debtList').innerHTML=data.debts.length?data.debts.map(d=>`<div class="item"><div class="row"><div><strong>${d.type==='owe'?'Я должен':'Мне должны'}: ${safeText(d.person)}</strong><small>${d.due?'Срок: '+safeText(d.due):'Без срока'} · ${safeText(d.note||'')}</small></div><strong>${money(d.amount)}</strong></div><div class="actions" style="margin-top:10px;flex-wrap:wrap"><button class="secondary" onclick="partialRepayDebt(${Number(d.id)})">Частично погасить</button><button onclick="fullRepayDebt(${Number(d.id)})">Погасить полностью</button><button class="danger" onclick="deleteDebt(${Number(d.id)})">Удалить</button></div></div>`).join(''):'<div class="empty">Активных долгов нет</div>';
    const history=[...(data.debtHistory||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||Number(b.id)-Number(a.id));
-   $('debtHistory').innerHTML=history.length?history.map(p=>`<div class="item"><div class="row"><div><strong>${p.type==='owe'?'Я вернул':'Мне вернули'} ${money(p.amount)} · ${safeText(p.person)}</strong><small>${safeText(p.date)} · ${safeText(p.kind==='full'?'Полное погашение': 'Частичное погашение')}${p.remaining>0?' · Остаток после платежа: '+money(p.remaining):' · Долг закрыт'}</small></div></div></div>`).join(''):'<div class="empty">Погашений пока нет</div>';
+   $('debtHistory').innerHTML=history.length?history.map(p=>`<div class="item"><div class="row"><div><strong>${p.type==='owe'?'Я вернул':'Мне вернули'} ${money(p.amount)} · ${safeText(p.person)}</strong><small>${safeText(p.date)} · ${safeText(p.kind==='full'?'Полное погашение':'Частичное погашение')}${p.remaining>0?' · Остаток после платежа: '+money(p.remaining):' · Долг закрыт'}</small></div></div></div>`).join(''):'<div class="empty">Погашений пока нет</div>';
    $('reportSummary').innerHTML=`<div class="statline"><span>Доходы</span><strong class="green">${money(inc)}</strong></div><div class="statline"><span>Расходы</span><strong class="red">${money(exp)}</strong></div><div class="statline"><span>Разница</span><strong>${money(inc-exp)}</strong></div><div class="statline"><span>Накопления</span><strong>${money(potTotal())}</strong></div><div class="statline"><span>Доступно</span><strong>${money(available())}</strong></div>`;
    const cats={};monthOps().filter(t=>t.type==='expense').forEach(t=>cats[t.category]=(cats[t.category]||0)+Number(t.amount));
    $('categoryReport').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="statline"><span>${safeText(c)}</span><strong>${money(v)}</strong></div>`).join('')||'<div class="empty">Расходов в этом месяце пока нет</div>';
@@ -230,28 +506,59 @@ async function startApp(){
   }
   function renderForecast(){const due=$('payday').value||data.settings.payday;const expected=Number($('expectedIncome').value??data.settings.expectedIncome)||0;if(!due){$('daysLeft').textContent='Укажи дату';$('perDay').textContent='—';return}const days=Math.max(1,Math.ceil((new Date(due+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000));$('daysLeft').textContent=days;$('perDay').textContent=money((available()+expected)/days)}
   $('opDate').value=today();$('payday').value=data.settings.payday||'';$('expectedIncome').value=data.settings.expectedIncome||0;
-  $('payday').addEventListener('change',()=>{data.settings.payday=$('payday').value;persist()});
-  $('expectedIncome').addEventListener('change',()=>{data.settings.expectedIncome=Number($('expectedIncome').value)||0;persist()});
-  $('operationForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('opAmount').value);if(!Number.isFinite(amount)||amount<=0)return alert('Укажи сумму больше нуля.');if($('opType').value==='expense'&&amount>available())if(!confirm('Расход больше доступного остатка. Всё равно записать?'))return;data.transactions.push({id:nextId(),type:$('opType').value,amount,category:$('opCategory').value,date:$('opDate').value,note:$('opNote').value.trim()});persist();e.target.reset();$('opDate').value=today()});
-  window.deleteOp=id=>{if(confirm('Удалить операцию?')){data.transactions=data.transactions.filter(t=>Number(t.id)!==id);persist()}};
-  $('goalForm').addEventListener('submit',e=>{e.preventDefault();const name=$('newGoalName').value.trim();if(!name)return;if(data.pots.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Такая цель уже существует.');data.pots.push({id:nextId(),name,target:Number($('newGoalTarget').value)||0,balance:0});persist();e.target.reset()});
-  $('transferForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('transferAmount').value),name=$('potName').value.trim(),type=$('transferType').value;if(!Number.isFinite(amount)||amount<=0||!name)return alert('Проверь сумму и название цели.');let pot=data.pots.find(p=>p.name.toLowerCase()===name.toLowerCase());if(!pot&&type==='save'){pot={id:nextId(),name,target:0,balance:0};data.pots.push(pot)}if(!pot)return alert('Такой цели нет. Сначала создай её.');if(type==='save'){if(amount>available())return alert('Недостаточно доступных денег.');pot.balance+=amount}else{if(amount>pot.balance)return alert('В этой цели недостаточно средств.');pot.balance-=amount}data.transfers.push({id:nextId(),type,amount,name,date:today(),note:$('transferNote').value.trim()});persist();e.target.reset();$('potName').value=name});
-  $('budgetForm').addEventListener('submit',e=>{e.preventDefault();const v=Number($('budgetLimit').value);if(v<=0)return alert('Лимит должен быть больше нуля.');data.budgets[$('budgetCategory').value]=v;persist();e.target.reset()});
-  $('debtForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('debtAmount').value);if(amount<=0)return alert('Укажи сумму больше нуля.');data.debts.push({id:nextId(),type:$('debtType').value,amount,person:$('debtPerson').value.trim(),due:$('debtDue').value,note:$('debtNote').value.trim()});persist();e.target.reset()});
-  window.deleteDebt=id=>{const d=data.debts.find(x=>Number(x.id)===Number(id));if(!d)return;if(confirm('Удалить долг без записи о погашении? Это действие нельзя отменить.')){data.debts=data.debts.filter(x=>Number(x.id)!==Number(id));persist()}};
-  function recordDebtPayment(d,amount,kind){const remaining=Math.max(0,Number((Number(d.amount)-amount).toFixed(2)));data.debtHistory=data.debtHistory||[];const paymentId=nextId();data.debtHistory.push({id:paymentId,debtId:d.id,type:d.type,person:d.person,amount,date:today(),kind,remaining});data.transactions.push({id:nextId(),debtPaymentId:paymentId,type:d.type==='owe'?'expense':'income',amount:Number(amount),category:'Возврат долга',date:today(),note:(d.type==='owe'?'Возврат долга: ':'Возврат долга от: ')+(d.person||'без имени')});if(remaining<=0.000001)data.debts=data.debts.filter(x=>Number(x.id)!==Number(d.id));else d.amount=remaining;persist()}
-  window.partialRepayDebt=id=>{const d=data.debts.find(x=>Number(x.id)===Number(id));if(!d)return;const raw=prompt('Введи сумму частичного погашения. Остаток долга: '+money(d.amount));if(raw===null)return;const amount=Number(raw.replace(',','.'));if(!Number.isFinite(amount)||amount<=0)return alert('Введи корректную сумму больше нуля.');if(amount>=Number(d.amount))return alert('Для полного погашения используй кнопку «Погасить полностью».');if(!confirm('Записать погашение '+money(amount)+'? После него останется '+money(Number(d.amount)-amount)+'.'))return;recordDebtPayment(d,amount,'partial')};
-  window.fullRepayDebt=id=>{const d=data.debts.find(x=>Number(x.id)===Number(id));if(!d)return;if(!confirm('Подтвердить полное погашение долга '+safeText(d.person)+' на сумму '+money(d.amount)+'?'))return;recordDebtPayment(d,Number(d.amount),'full')};
+  $('payday').addEventListener('change',async()=>{const nextPayday=$('payday').value;const res=await commitMutation(draft=>{draft.settings.payday=nextPayday;});if(!res.ok)$('payday').value=nextPayday;});
+  $('expectedIncome').addEventListener('change',async()=>{const nextExpected=Number($('expectedIncome').value)||0;const res=await commitMutation(draft=>{draft.settings.expectedIncome=nextExpected;});if(!res.ok)$('expectedIncome').value=String(nextExpected);});
+  $('operationForm').addEventListener('submit',async e=>{e.preventDefault();const payload={type:$('opType').value,amount:Number($('opAmount').value),category:$('opCategory').value,date:$('opDate').value,note:$('opNote').value.trim()};if(!Number.isFinite(payload.amount)||payload.amount<=0)return alert('Укажи сумму больше нуля.');if(payload.type==='expense'&&payload.amount>available())if(!confirm('Расход больше доступного остатка. Всё равно записать?'))return;const res=await commitMutation(draft=>{draft.transactions.push({id:nextId(),...payload});});if(res.ok){e.target.reset();$('opDate').value=today();}});
+  window.deleteOp=async id=>{const targetId=Number(id);if(!confirm('Удалить операцию?'))return;await commitMutation(draft=>{draft.transactions=draft.transactions.filter(t=>Number(t.id)!==targetId);});};
+  $('goalForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('newGoalName').value.trim();const target=Number($('newGoalTarget').value)||0;if(!name)return;if(data.pots.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Такая цель уже существует.');const res=await commitMutation(draft=>{if(draft.pots.some(p=>p.name.toLowerCase()===name.toLowerCase()))return false;draft.pots.push({id:nextId(),name,target,balance:0});});if(res.ok)e.target.reset();});
+  $('transferForm').addEventListener('submit',async e=>{e.preventDefault();const amount=Number($('transferAmount').value),name=$('potName').value.trim(),type=$('transferType').value,note=$('transferNote').value.trim(),transferDate=today();if(!Number.isFinite(amount)||amount<=0||!name)return alert('Проверь сумму и название цели.');const existingPot=data.pots.find(p=>p.name.toLowerCase()===name.toLowerCase());if(!existingPot&&type!=='save')return alert('Такой цели нет. Сначала создай её.');if(type==='save'&&amount>available())return alert('Недостаточно доступных денег.');if(type!=='save'&&amount>existingPot.balance)return alert('В этой цели недостаточно средств.');let validationError=null;const res=await commitMutation(draft=>{const currentPotTotal=draft.pots.reduce((s,p)=>s+Number(p.balance||0),0);const currentAvailable=draft.transactions.reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount),0)-currentPotTotal;let pot=draft.pots.find(p=>p.name.toLowerCase()===name.toLowerCase());if(!pot&&type==='save'){pot={id:nextId(),name,target:0,balance:0};draft.pots.push(pot);}if(!pot){validationError='Такой цели нет. Сначала создай её.';return false;}if(type==='save'){if(amount>currentAvailable){validationError='Недостаточно доступных денег.';return false;}pot.balance+=amount;}else{if(amount>pot.balance){validationError='В этой цели недостаточно средств.';return false;}pot.balance-=amount;}draft.transfers.push({id:nextId(),type,amount,name,date:transferDate,note});});if(validationError)return alert(validationError);if(res.ok){e.target.reset();$('potName').value=name;}});
+  $('budgetForm').addEventListener('submit',async e=>{e.preventDefault();const category=$('budgetCategory').value;const limit=Number($('budgetLimit').value);if(!Number.isFinite(limit)||limit<=0)return alert('Лимит должен быть больше нуля.');const res=await commitMutation(draft=>{draft.budgets[category]=limit;});if(res.ok)e.target.reset();});
+  $('debtForm').addEventListener('submit',async e=>{e.preventDefault();const payload={type:$('debtType').value,amount:Number($('debtAmount').value),person:$('debtPerson').value.trim(),due:$('debtDue').value,note:$('debtNote').value.trim()};if(!Number.isFinite(payload.amount)||payload.amount<=0)return alert('Укажи сумму больше нуля.');const res=await commitMutation(draft=>{draft.debts.push({id:nextId(),...payload});});if(res.ok)e.target.reset();});
+  window.deleteDebt=async id=>{const targetId=Number(id);const d=data.debts.find(x=>Number(x.id)===targetId);if(!d)return;if(!confirm('Удалить долг без записи о погашении? Это действие нельзя отменить.'))return;await commitMutation(draft=>{draft.debts=draft.debts.filter(x=>Number(x.id)!==targetId);});};
+  async function recordDebtPayment(debtId,amount,kind,options={}){
+   const {allowFull=false,paymentDate=today()}=options;
+   const targetId=Number(debtId);
+   const paymentCents=toMoneyCents(amount);
+   if(!Number.isFinite(targetId)||!Number.isInteger(paymentCents)||paymentCents<=0)return {ok:false,reason:'invalid_amount'};
+   let rejectionReason=null;
+   const res=await commitMutation(draft=>{
+    const d=draft.debts.find(x=>Number(x.id)===targetId);
+    if(!d){rejectionReason='not_found';return false;}
+    const currentCents=toMoneyCents(d.amount);
+    if(!Number.isInteger(currentCents)||currentCents<=0){rejectionReason='invalid_balance';return false;}
+    if(paymentCents>currentCents){rejectionReason='exceeds_balance';return false;}
+    if(!allowFull&&paymentCents===currentCents){rejectionReason='use_full_repay';return false;}
+    const remainingCents=Math.max(0,currentCents-paymentCents);
+    const paymentAmount=paymentCents/100;
+    const remaining=remainingCents/100;
+    const paymentId=nextId();
+    const txId=nextId();
+    draft.debtHistory=Array.isArray(draft.debtHistory)?draft.debtHistory:[];
+    draft.debtHistory.push({id:paymentId,debtId:d.id,type:d.type,person:d.person,amount:paymentAmount,date:paymentDate,kind,remaining});
+    draft.transactions.push({id:txId,debtPaymentId:paymentId,type:d.type==='owe'?'expense':'income',amount:paymentAmount,category:'Возврат долга',date:paymentDate,note:(d.type==='owe'?'Возврат долга: ':'Возврат долга от: ')+(d.person||'без имени')});
+    if(remainingCents===0)draft.debts=draft.debts.filter(x=>Number(x.id)!==targetId);
+    else d.amount=remaining;
+   });
+   return {...res,reason:rejectionReason};
+  }
+  window.partialRepayDebt=async id=>{const d=data.debts.find(x=>Number(x.id)===Number(id));if(!d)return;const raw=prompt('Введи сумму частичного погашения. Остаток долга: '+money(d.amount));if(raw===null)return;const amount=Number(raw.replace(',','.'));if(!Number.isFinite(amount)||amount<=0)return alert('Введи корректную сумму больше нуля.');const amountCents=toMoneyCents(amount);const balanceCents=toMoneyCents(d.amount);if(!Number.isInteger(amountCents)||!Number.isInteger(balanceCents)||amountCents>balanceCents)return alert('Сумма погашения не может превышать остаток долга.');if(amountCents===balanceCents)return alert('Для полного погашения используй кнопку «Погасить полностью».');if(!confirm('Записать погашение '+money(amountCents/100)+'? После него останется '+money((balanceCents-amountCents)/100)+'.'))return;await recordDebtPayment(d.id,amountCents/100,'partial',{allowFull:false});};
+  window.fullRepayDebt=async id=>{const d=data.debts.find(x=>Number(x.id)===Number(id));if(!d)return;const personLabel=String(d.person??'');if(!confirm('Подтвердить полное погашение долга '+personLabel+' на сумму '+money(d.amount)+'?'))return;await recordDebtPayment(d.id,Number(d.amount),'full',{allowFull:true});};
   document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==btn.dataset.tab))}));
-  $('exportBtn').addEventListener('click',async()=>{try{await saveChain;const raw=localStorage.getItem(SECURE_KEY);if(!raw)throw new Error('Защищённое хранилище не найдено.');const parsed=JSON.parse(raw);if(!['encrypted-v1','encrypted-v2'].includes(parsed.format))throw new Error('Формат хранилища не распознан.');const blob=new Blob([raw],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='myfinance-encrypted-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){alert('Не удалось создать резервную копию: '+err.message)}});
-  $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const previousData=data;try{const x=JSON.parse(await f.text());let imported;if(x?.format==='encrypted-v1'||x?.format==='encrypted-v2'){const pw=prompt('Введи пароль, которым была защищена эта резервная копия:');if(pw===null)return;imported=(await decryptEnvelope(x,pw)).data;}else{if(!confirm('Это незашифрованная резервная копия старого формата. Импортировать её и сразу зашифровать?'))return;imported=normalizeData(x);}if(!confirm('Импорт заменит текущие данные. Продолжить?'))return;data=normalizeData(imported);await persist();alert('Данные импортированы и сохранены в зашифрованном виде.')}catch(err){data=previousData;render();alert('Не удалось импортировать копию. Текущие данные сохранены. Проверь пароль, формат и целостность файла.')}finally{e.target.value=''}});
+  $('importFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const rawText=await f.text();const parsed=JSON.parse(rawText);let candidateData;if(parsed&&(parsed.format==='encrypted-v1'||parsed.format==='encrypted-v2')){const pw=prompt('Введи пароль, которым была защищена эта резервная копия:');if(pw===null)return;const decrypted=await decryptEnvelope(parsed,pw);candidateData=normalizeData(decrypted.data,{strictObjects:true});}else{if(!confirm('Это незашифрованная резервная копия старого формата. Импортировать её и сразу зашифровать?'))return;candidateData=normalizeData(parsed,{strictObjects:true});}if(!confirm('Импорт заменит текущие данные. Продолжить?'))return;const validatedSnapshot=cloneData(candidateData);const res=await commitMutation(()=>({__replaceState:true,value:validatedSnapshot}));if(!res.ok)throw res.error||new Error('Не удалось сохранить импортированные данные.');alert('Данные импортированы и сохранены в зашифрованном виде.');}catch(err){render();alert('Не удалось импортировать копию. Текущие данные сохранены. '+(err&&err.message?err.message:'Проверь пароль, формат и целостность файла.'));}finally{e.target.value='';}});
   render();$('securityGate').style.display='none';$('mainApp').style.visibility='visible';
  }catch(err){$('securityTitle').textContent='Не удалось открыть MyFinance';$('securityDescription').textContent=err.message||'Произошла ошибка защиты.';$('securityForm').style.display='none';$('securityMessage').textContent='Исходные данные не удалялись, если проверка шифрования не завершилась успешно.';console.error(err);}
 }
 startApp();
 </script>
 <script>
-if ("serviceWorker" in navigator && location.protocol === "https:") { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker registration failed", err))); }
+// Offline shell only: this worker caches the app files, never financial records.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/myfinance-app/sw.js', { scope: '/myfinance-app/' }).catch((error) => {
+      console.warn('MyFinance: не удалось включить офлайн-режим.', error);
+    });
+  });
+}
 </script>
 </body>
 </html>
