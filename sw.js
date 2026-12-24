@@ -1,3 +1,4 @@
+
 const CACHE_PREFIX = 'myfinance-pwa-';
 const CACHE_VERSION = '6.0.3';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
@@ -17,105 +18,102 @@ const OPTIONAL_FILES = [
 ];
 
 function isWithinBasePath(pathname) {
-  return pathname === BASE_PATH || pathname.startsWith(BASE_PATH);
+  return pathname.startsWith(BASE_PATH);
 }
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    let cacheCreated = false;
+    const cache = await caches.open(CACHE_NAME);
+
     try {
-      const cache = await caches.open(CACHE_NAME);
-      cacheCreated = true;
-
-      const requiredEntries = await Promise.all(
-        REQUIRED_FILES.map(async (asset) => {
-          const response = await fetch(asset, { cache: 'no-cache' });
-          if (!response || !response.ok) {
-            throw new Error(`Не удалось загрузить обязательный ресурс: ${asset}`);
-          }
-          return [asset, response];
-        })
-      );
-
-      await Promise.all(
-        requiredEntries.map(([asset, response]) => cache.put(asset, response))
-      );
+      for (const file of REQUIRED_FILES) {
+        const response = await fetch(file, { cache: 'no-cache' });
+        if (!response.ok) {
+          throw new Error(`Не удалось загрузить ${file}`);
+        }
+        await cache.put(file, response);
+      }
 
       await Promise.allSettled(
-        OPTIONAL_FILES.map(async (asset) => {
-          try {
-            const response = await fetch(asset, { cache: 'no-cache' });
-            if (response && response.ok) {
-              await cache.put(asset, response);
-            }
-          } catch (_) {}
+        OPTIONAL_FILES.map(async file => {
+          const response = await fetch(file, { cache: 'no-cache' });
+          if (response.ok) {
+            await cache.put(file, response);
+          }
         })
       );
 
       await self.skipWaiting();
-    } catch (err) {
-      if (cacheCreated) {
-        await caches.delete(CACHE_NAME).catch(() => {});
-      }
-      throw err;
+    } catch (error) {
+      await caches.delete(CACHE_NAME);
+      throw error;
     }
   })());
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const names = await caches.keys();
+    const keys = await caches.keys();
+
     await Promise.all(
-      names
-        .filter((name) => (
-          name.startsWith(CACHE_PREFIX) &&
-          /^myfinance-pwa-\d+\.\d+\.\d+$/.test(name) &&
-          name !== CACHE_NAME
-        ))
-        .map((name) => caches.delete(name))
+      keys
+        .filter(key =>
+          key.startsWith(CACHE_PREFIX) &&
+          key !== CACHE_NAME &&
+          /^myfinance-pwa-\d+\.\d+\.\d+$/.test(key)
+        )
+        .map(key => caches.delete(key))
     );
+
     await self.clients.claim();
   })());
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', event => {
   const request = event.request;
+
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || !isWithinBasePath(url.pathname)) return;
 
-  const fallbackIndex = `${BASE_PATH}index.html`;
+  if (
+    url.origin !== self.location.origin ||
+    !isWithinBasePath(url.pathname)
+  ) {
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
       try {
         const response = await fetch(request);
-        if (response && response.ok) {
-          await cache.put(fallbackIndex, response.clone());
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(`${BASE_PATH}index.html`, response.clone());
         }
         return response;
-      } catch (_) {
-        return (await cache.match(fallbackIndex)) || Response.error();
+      } catch {
+        return await caches.match(`${BASE_PATH}index.html`);
       }
     })());
     return;
   }
 
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
+    const cached = await caches.match(request);
     if (cached) return cached;
 
     try {
       const response = await fetch(request);
-      if (response && response.ok) {
+
+      if (response.ok) {
+        const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
       }
+
       return response;
-    } catch (_) {
-      return Response.error();
+    } catch {
+      return caches.match(`${BASE_PATH}index.html`);
     }
   })());
 });
