@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyFinance — личные финансы</title>
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1220;--panel:#172338;--panel2:#1d2c43;--line:#30415b;--text:#eef4ff;--muted:#9aabc3;--blue:#4f8cff;--green:#32c987;--red:#ff737d;--amber:#f5bd55}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+.app{max-width:1120px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 24px}h1{margin:0;font-size:30px}h2{font-size:20px;margin:0 0 16px}h3{margin:0 0 8px}p{color:var(--muted)}.muted,small{color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{width:auto;padding:10px 14px;background:var(--panel2);border:1px solid var(--line)}.tab.active{background:var(--blue);border-color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}.card p{margin:0 0 9px}.value{font-size:25px;font-weight:700}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{display:block;color:var(--muted);font-size:13px;margin:2px 0 6px}
+input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0e192b;color:var(--text);font-size:15px}button{background:var(--blue);border:0;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.1)}button.secondary{background:var(--panel2);border:1px solid var(--line)}button.danger{background:#7f2935}.full{grid-column:1/-1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.item strong{display:block}.item small{display:block;margin-top:5px}
+.badge{font-size:12px;padding:4px 8px;border-radius:20px;background:var(--panel2);color:var(--muted)}.bar{height:9px;background:#30415b;border-radius:20px;overflow:hidden;margin:9px 0}.bar span{display:block;height:100%;background:var(--green)}
+.hidden{display:none!important}.empty{text-align:center;padding:18px;color:var(--muted)}.actions{display:flex;gap:8px;align-items:center}.actions button{width:auto;padding:8px 10px}.note{font-size:13px;color:var(--muted);line-height:1.5}.statline{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:760px){body{padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:25px}.card{padding:14px}.value{font-size:21px}}
+@media(max-width:430px){.cards{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.tab{flex:1 1 40%}}
+
+#securityGate{position:fixed;inset:0;z-index:9999;background:rgba(5,10,20,.97);display:flex;align-items:center;justify-content:center;padding:18px}
+#securityCard{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 20px 70px #0008}
+#securityCard h2{margin-bottom:8px}#securityCard input{margin:6px 0 12px}#securityMessage{min-height:22px;color:var(--amber);font-size:13px;line-height:1.4}
+
+</style>
+</head>
+<body>
+<div id="securityGate"><div id="securityCard"><h2 id="securityTitle">Защита MyFinance</h2><p id="securityDescription">Подготовка защищённого хранилища…</p><form id="securityForm"><label for="securityPassword">Пароль</label><input id="securityPassword" type="password" autocomplete="current-password" required minlength="10" placeholder="Не менее 10 символов"><div id="confirmPasswordWrap" class="hidden"><label for="securityPasswordConfirm">Повтори пароль</label><input id="securityPasswordConfirm" type="password" autocomplete="new-password" minlength="10" placeholder="Повтори пароль"></div><div id="securityMessage"></div><button id="securitySubmit" type="submit">Продолжить</button></form><p class="note">Пароль не отправляется в интернет. Если забудешь его, восстановить зашифрованные данные будет невозможно.</p></div></div>
+<div class="app" id="mainApp" style="visibility:hidden">
+<header><div><h1>MyFinance 💰</h1><p style="margin:6px 0 0">Гибкая система управления личными финансами</p></div><span class="badge">Данные хранятся в этом браузере</span></header>
+<nav>
+<button class="tab active" data-tab="dashboard">Обзор</button><button class="tab" data-tab="operations">Операции</button><button class="tab" data-tab="pots">Распределение</button><button class="tab" data-tab="budget">Бюджет</button><button class="tab" data-tab="debts">Долги</button><button class="tab" data-tab="reports">Аналитика</button>
+</nav>
+
+<section id="dashboard">
+<div class="cards">
+<div class="card"><p>Доступно сейчас</p><div class="value" id="available">0 ₽</div></div>
+<div class="card"><p>В накоплениях</p><div class="value" id="saved">0 ₽</div></div>
+<div class="card"><p>Доходы за месяц</p><div class="value green" id="monthIncome">0 ₽</div></div>
+<div class="card"><p>Расходы за месяц</p><div class="value red" id="monthExpense">0 ₽</div></div>
+</div>
+<div class="grid">
+<div class="panel"><h2>Быстро добавить операцию</h2><form id="operationForm" class="formgrid">
+<div><label>Тип</label><select id="opType"><option value="income">Доход</option><option value="expense">Расход</option></select></div>
+<div><label>Сумма, ₽</label><input id="opAmount" type="number" min="0.01" step="0.01" required placeholder="Например, 40000"></div>
+<div><label>Категория</label><select id="opCategory"><option>Зарплата</option><option>Подработка</option><option>Продукты</option><option>Транспорт</option><option>Связь и интернет</option><option>Медицина</option><option>Рабочее питание</option><option>Жильё</option><option>Развлечения</option><option>Личные расходы</option><option>Строительство дома</option><option>Другое</option></select></div>
+<div><label>Дата</label><input id="opDate" type="date" required></div>
+<div class="full"><label>Комментарий</label><input id="opNote" placeholder="Необязательно"></div>
+<button class="full" type="submit">Добавить операцию</button></form></div>
+<div class="panel"><h2>Прогноз до зарплаты</h2><div class="formgrid"><div><label>Дата следующей зарплаты</label><input id="payday" type="date"></div><div><label>Ожидаемые поступления, ₽</label><input id="expectedIncome" type="number" min="0" step="0.01" value="0"></div></div><div style="margin-top:14px"><div class="statline"><span>Дней осталось</span><strong id="daysLeft">—</strong></div><div class="statline"><span>Доступно в день</span><strong id="perDay">—</strong></div></div><p class="note">Расчёт ориентировочный: доступный остаток плюс ожидаемые поступления, без учёта будущих незапланированных расходов.</p></div>
+</div>
+<div class="panel"><h2>Последние операции</h2><div id="recentOps" class="empty">Операций пока нет</div></div>
+</section>
+
+<section id="operations" class="hidden"><div class="panel"><h2>История операций</h2><div id="allOps"></div></div></section>
+
+<section id="pots" class="hidden">
+<div class="grid">
+<div class="panel"><h2>Куда распределены деньги</h2><p class="note">Перемещение в накопления уменьшает доступные деньги, но не считается расходом. Можно в любой момент снять деньги обратно.</p><div id="potList"></div></div>
+<div class="panel"><h2>Перераспределить деньги</h2><form id="transferForm" class="formgrid">
+<div><label>Действие</label><select id="transferType"><option value="save">Отложить в накопления</option><option value="withdraw">Вернуть из накоплений</option></select></div>
+<div><label>Сумма, ₽</label><input id="transferAmount" type="number" min="0.01" step="0.01" required></div>
+<div class="full"><label>Цель / направление</label><input id="potName" value="Строительство дома" required></div>
+<div class="full"><label>Комментарий</label><input id="transferNote" placeholder="Например, временно направил на отпуск"></div>
+<button class="full" type="submit">Выполнить перевод</button></form>
+<h3 style="margin-top:20px">Создать новую цель</h3><form id="goalForm" class="formgrid"><div><label>Название</label><input id="newGoalName" required placeholder="Например, отпуск"></div><div><label>Целевая сумма, ₽</label><input id="newGoalTarget" type="number" min="0" step="0.01" placeholder="Необязательно"></div><button class="full">Добавить цель</button></form></div>
+</div>
+</section>
+
+<section id="budget" class="hidden"><div class="grid">
+<div class="panel"><h2>План на месяц</h2><form id="budgetForm" class="formgrid"><div><label>Категория</label><select id="budgetCategory"><option>Продукты</option><option>Транспорт</option><option>Связь и интернет</option><option>Медицина</option><option>Рабочее питание</option><option>Жильё</option><option>Развлечения</option><option>Личные расходы</option><option>Строительство дома</option><option>Другое</option></select></div><div><label>Лимит, ₽</label><input id="budgetLimit" type="number" min="0.01" step="0.01" required></div><button class="full">Сохранить / обновить лимит</button></form></div>
+<div class="panel"><h2>Контроль бюджета</h2><div id="budgetList" class="empty">Пока нет установленных лимитов</div></div>
+</div></section>
+
+<section id="debts" class="hidden"><div class="grid">
+<div class="panel"><h2>Добавить долг</h2><form id="debtForm" class="formgrid"><div><label>Тип</label><select id="debtType"><option value="owe">Я должен</option><option value="owed">Мне должны</option></select></div><div><label>Сумма, ₽</label><input id="debtAmount" type="number" min="0.01" step="0.01" required></div><div class="full"><label>Кому / от кого</label><input id="debtPerson" required placeholder="Имя или описание"></div><div><label>Срок возврата</label><input id="debtDue" type="date"></div><div><label>Комментарий</label><input id="debtNote" placeholder="Необязательно"></div><button class="full">Добавить долг</button></form></div>
+<div class="panel"><h2>Активные долги</h2><div id="debtList" class="empty">Долгов пока нет</div></div><div class="panel full"><h2>История погашений</h2><small>Каждый платёж также отражается в общей истории операций и аналитике как доход или расход.</small><div id="debtHistory" class="empty">Погашений пока нет</div></div>
+</div></section>
+
+<section id="reports" class="hidden"><div class="grid">
+<div class="panel"><h2>Итоги текущего месяца</h2><div id="reportSummary"></div></div>
+<div class="panel"><h2>Расходы по категориям</h2><div id="categoryReport"></div></div>
+</div></section>
+<div class="panel"><div class="row"><div><strong>Резервная копия данных</strong><p class="note">Сохраняй файл резервной копии и импортируй его при переходе на другой браузер или компьютер.</p></div></div><div class="actions"><button type="button" id="exportBtn">Экспортировать данные</button><label class="secondary" style="padding:10px;border:1px solid var(--line);border-radius:9px;cursor:pointer">Импортировать данные<input id="importFile" type="file" accept="application/json" style="display:none"></label></div></div>
+</div>
+
+<script>
+const KEY='myFinance_v2';
+const OLD_KEY='myFinance';
+const SECURE_KEY='myFinance_secure_v1';
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(Number(n)||0);
+const monthKey=d=>(d||'').slice(0,7);
+function defaults(){return {transactions:[],transfers:[],pots:[],budgets:{},debts:[],debtHistory:[],settings:{payday:'',expectedIncome:0}}}
+function loadLegacyData(){
+ try{const saved=localStorage.getItem(KEY);if(saved){return normalizeData(JSON.parse(saved));}
+ const old=JSON.parse(localStorage.getItem(OLD_KEY)||'[]');return normalizeData({...defaults(),transactions:Array.isArray(old)?old:[]});}
+ catch(e){throw new Error('Не удалось прочитать старые данные. Исходное хранилище не изменено.');}
+}
+function bytesToB64(bytes){let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary)}
+function b64ToBytes(value){return Uint8Array.from(atob(value),c=>c.charCodeAt(0))}
+const CURRENT_KDF_ITERATIONS=600000;
+async function deriveEncryptionKey(password,salt,iterations=CURRENT_KDF_ITERATIONS){
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptData(payload,key,salt){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(payload)));
+ return {app:'MyFinance',format:'encrypted-v2',kdf:'PBKDF2-SHA-256',iterations:CURRENT_KDF_ITERATIONS,cipher:'AES-256-GCM',salt:bytesToB64(salt),iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(encrypted))};
+}
+function normalizeData(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('В резервной копии неверная структура данных.');
+ const base=defaults();
+ const result={...base,...value};
+ for(const field of ['transactions','transfers','pots','debts','debtHistory'])if(!Array.isArray(result[field]))throw new Error('Повреждён раздел данных: '+field);
+ if(!result.budgets||typeof result.budgets!=='object'||Array.isArray(result.budgets))result.budgets={};
+ result.settings={...base.settings,...(result.settings&&typeof result.settings==='object'?result.settings:{})};
+ return result;
+}
+async function decryptEnvelope(envelope,password){
+ if(!envelope||envelope.app!=='MyFinance'||!['encrypted-v1','encrypted-v2'].includes(envelope.format)||envelope.cipher!=='AES-256-GCM'||envelope.kdf!=='PBKDF2-SHA-256')throw new Error('Неверный формат защищённого хранилища.');
+ const iterations=Number(envelope.iterations);
+ if(!Number.isInteger(iterations)||iterations<100000||iterations>2000000)throw new Error('Недопустимые параметры защиты резервной копии.');
+ const salt=b64ToBytes(envelope.salt),iv=b64ToBytes(envelope.iv),cipher=b64ToBytes(envelope.data);
+ if(salt.length!==16||iv.length!==12||cipher.length<16)throw new Error('Защищённая копия повреждена.');
+ const key=await deriveEncryptionKey(password,salt,iterations);
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+ return {data:normalizeData(JSON.parse(new TextDecoder().decode(plain))),key,salt};
+}
+let cryptoKey=null,saveChain=Promise.resolve();
+function showSecurityForm(mode,message=''){
+ return new Promise(resolve=>{
+  const gate=$('securityGate'),form=$('securityForm'),confirmWrap=$('confirmPasswordWrap');
+  $('securityTitle').textContent=mode==='create'?'Создание защиты MyFinance':'Разблокировка MyFinance';
+  $('securityDescription').textContent=mode==='create'?'Придумай пароль. Он будет использоваться для шифрования всех финансовых данных.':'Введи пароль, чтобы расшифровать и открыть финансовые данные.';
+  $('securityPassword').value='';$('securityPasswordConfirm').value='';$('securityMessage').textContent=message;
+  confirmWrap.classList.toggle('hidden',mode!=='create');$('securityPassword').setAttribute('autocomplete',mode==='create'?'new-password':'current-password');
+  $('securitySubmit').textContent=mode==='create'?'Создать защищённое хранилище':'Разблокировать';
+  form.onsubmit=e=>{e.preventDefault();const password=$('securityPassword').value;
+   if(password.length<10){$('securityMessage').textContent='Пароль должен содержать не менее 10 символов.';return}
+   if(mode==='create'&&password!==$('securityPasswordConfirm').value){$('securityMessage').textContent='Пароли не совпадают.';return}
+   form.onsubmit=null;resolve(password);
+  };
+  gate.style.display='flex';$('securityPassword').focus();
+ });
+}
+async function unlockOrCreate(){
+ if(!crypto?.subtle)throw new Error('В этом браузере недоступно Web Crypto API. Открой файл в актуальном Chrome или Edge.');
+ const saved=localStorage.getItem(SECURE_KEY);
+ if(saved){
+  let envelope;try{envelope=JSON.parse(saved)}catch{throw new Error('Защищённое хранилище повреждено. Исходные данные не изменены.');}
+  let errorMessage='';while(true){const password=await showSecurityForm('unlock',errorMessage);try{const result=await decryptEnvelope(envelope,password);cryptoKey=result.key;return result.data;}catch(e){errorMessage='Пароль неверный или данные повреждены. Попробуй ещё раз.';}}
+ }
+ const legacy=loadLegacyData();
+ const password=await showSecurityForm('create');
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const key=await deriveEncryptionKey(password,salt);
+ const envelope=await encryptData(legacy,key,salt);
+ // Write and verify ciphertext before deleting any old plaintext records.
+ localStorage.setItem(SECURE_KEY,JSON.stringify(envelope));
+ const verify=JSON.parse(localStorage.getItem(SECURE_KEY));
+ await decryptEnvelope(verify,password);
+ localStorage.removeItem(KEY);localStorage.removeItem(OLD_KEY);
+ cryptoKey=key;
+ return legacy;
+}
+async function startApp(){
+ try{
+  let data=normalizeData(await unlockOrCreate());
+  // Generate IDs that cannot collide with existing records, even when several
+  // records are created within the same millisecond.
+  let lastGeneratedId=0;
+  function nextId(){
+   const collections=['transactions','transfers','pots','debts','debtHistory'];
+   let maxExisting=0;
+   for(const name of collections){
+    for(const item of data[name]||[]){
+     const id=Number(item&&item.id);
+     if(Number.isSafeInteger(id)&&id>maxExisting)maxExisting=id;
+    }
+   }
+   lastGeneratedId=Math.max(Date.now(),maxExisting+1,lastGeneratedId+1);
+   return lastGeneratedId;
+  }
+  function migrateDebtPayments(){
+   if(data.debtHistoryMigrated)return false;
+   data.debtHistory=data.debtHistory||[];data.transactions=data.transactions||[];
+   data.debtHistory.forEach((p,i)=>{data.transactions.push({id:nextId(),debtPaymentId:p.id,type:p.type==='owe'?'expense':'income',amount:Number(p.amount)||0,category:'Возврат долга',date:p.date||today(),note:(p.type==='owe'?'Возврат долга: ':'Возврат долга от: ')+(p.person||'без имени')});});
+   data.debtHistoryMigrated=true;return true;
+  }
+  async function persist(){
+   render();
+   const snapshot=JSON.parse(JSON.stringify(data));
+   const task=saveChain.catch(()=>{}).then(async()=>{
+    const current=JSON.parse(localStorage.getItem(SECURE_KEY)||'null');
+    if(!current||!current.salt)throw new Error('Защищённое хранилище не найдено.');
+    const envelope=await encryptData(snapshot,cryptoKey,b64ToBytes(current.salt));
+    localStorage.setItem(SECURE_KEY,JSON.stringify(envelope));
+   });
+   saveChain=task;
+   try{await task}catch(e){alert('Не удалось сохранить данные. Не закрывай приложение. Проверь свободное место и сделай резервную копию после восстановления.');throw e;}
+  }
+  if(migrateDebtPayments())await persist();
+  function currentMonth(){return today().slice(0,7)}
+  function potTotal(){return data.pots.reduce((s,p)=>s+Number(p.balance||0),0)}
+  function available(){return data.transactions.reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount),0)-potTotal()}
+  function monthOps(){return data.transactions.filter(t=>monthKey(t.date)===currentMonth())}
+  function safeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function render(){
+   const ops=monthOps(),inc=ops.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),exp=ops.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0);
+   $('available').textContent=money(available());$('saved').textContent=money(potTotal());$('monthIncome').textContent=money(inc);$('monthExpense').textContent=money(exp);
+   const sortedTransactions=[...data.transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||Number(b.id)-Number(a.id));
+   const renderOperation=t=>`<div class="item row"><div><strong>${safeText(t.category)}</strong><small>${safeText(t.date)}${t.note||t.description?' · '+safeText(t.note||t.description):''}</small></div><div class="actions"><strong class="${t.type==='income'?'green':'red'}">${t.type==='income'?'+':'−'}${money(t.amount)}</strong><button class="danger" onclick="deleteOp(${Number(t.id)})">×</button></div></div>`;
+   $('allOps').innerHTML=sortedTransactions.length?sortedTransactions.map(renderOperation).join(''):'<div class="empty">Операций пока нет</div>';
+   $('recentOps').innerHTML=sortedTransactions.length?sortedTransactions.slice(0,6).map(renderOperation).join(''):'Операций пока нет';
+   $('potList').innerHTML=data.pots.length?data.pots.map(p=>`<div class="item"><div class="row"><strong>${safeText(p.name)}</strong><strong>${money(p.balance)}</strong></div>${Number(p.target)>0?`<div class="bar"><span style="width:${Math.min(100,Number(p.balance)/Number(p.target)*100)}%"></span></div><small>${Math.min(100,Number(p.balance)/Number(p.target)*100).toFixed(1)}% от цели ${money(p.target)}</small>`:''}</div>`).join(''):'<div class="empty">Целей пока нет. Создай первую справа.</div>';
+   const bEntries=Object.entries(data.budgets);$('budgetList').innerHTML=bEntries.length?bEntries.map(([cat,limit])=>{const spent=monthOps().filter(t=>t.type==='expense'&&t.category===cat).reduce((s,t)=>s+Number(t.amount),0);const pct=limit?spent/limit*100:0;const color=pct>=100?'var(--red)':pct>=70?'var(--amber)':'var(--green)';const warning=pct>=100?'<span class="red">Превышен лимит — расходы выше плана.</span>':pct>=90?'<span class="amber">Внимание: использовано 90% бюджета. Осталось совсем немного.</span>':pct>=70?'<span class="amber">Осторожно: использовано 70% бюджета. Следи за расходами.</span>':'<span class="green">В пределах бюджета.</span>';return `<div class="item"><div class="row"><strong>${safeText(cat)}</strong><span>${money(spent)} / ${money(limit)}</span></div><div class="bar"><span style="width:${Math.min(100,pct)}%;background:${color}"></span></div><small>${pct.toFixed(0)}% использовано · ${warning}</small></div>`}).join(''):'Пока нет установленных лимитов';
+   $('debtList').innerHTML=data.debts.length?data.debts.map(d=>`<div class="item"><div class="row"><div><strong>${d.type==='owe'?'Я должен':'Мне должны'}: ${safeText(d.person)}</strong><small>${d.due?'Срок: '+safeText(d.due):'Без срока'} · ${safeText(d.note||'')}</small></div><strong>${money(d.amount)}</strong></div><div class="actions" style="margin-top:10px;flex-wrap:wrap"><button class="secondary" onclick="partialRepayDebt(${Number(d.id)})">Частично погасить</button><button onclick="fullRepayDebt(${Number(d.id)})">Погасить полностью</button><button class="danger" onclick="deleteDebt(${Number(d.id)})">Удалить</button></div></div>`).join(''):'<div class="empty">Активных долгов нет</div>';
+   const history=[...(data.debtHistory||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||Number(b.id)-Number(a.id));
+   $('debtHistory').innerHTML=history.length?history.map(p=>`<div class="item"><div class="row"><div><strong>${p.type==='owe'?'Я вернул':'Мне вернули'} ${money(p.amount)} · ${safeText(p.person)}</strong><small>${safeText(p.date)} · ${safeText(p.kind==='full'?'Полное погашение': 'Частичное погашение')}${p.remaining>0?' · Остаток после платежа: '+money(p.remaining):' · Долг закрыт'}</small></div></div></div>`).join(''):'<div class="empty">Погашений пока нет</div>';
+   $('reportSummary').innerHTML=`<div class="statline"><span>Доходы</span><strong class="green">${money(inc)}</strong></div><div class="statline"><span>Расходы</span><strong class="red">${money(exp)}</strong></div><div class="statline"><span>Разница</span><strong>${money(inc-exp)}</strong></div><div class="statline"><span>Накопления</span><strong>${money(potTotal())}</strong></div><div class="statline"><span>Доступно</span><strong>${money(available())}</strong></div>`;
+   const cats={};monthOps().filter(t=>t.type==='expense').forEach(t=>cats[t.category]=(cats[t.category]||0)+Number(t.amount));
+   $('categoryReport').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="statline"><span>${safeText(c)}</span><strong>${money(v)}</strong></div>`).join('')||'<div class="empty">Расходов в этом месяце пока нет</div>';
+   renderForecast();
+  }
+  function renderForecast(){const due=$('payday').value||data.settings.payday;const expected=Number($('expectedIncome').value??data.settings.expectedIncome)||0;if(!due){$('daysLeft').textContent='Укажи дату';$('perDay').textContent='—';return}const days=Math.max(1,Math.ceil((new Date(due+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000));$('daysLeft').textContent=days;$('perDay').textContent=money((available()+expected)/days)}
+  $('opDate').value=today();$('payday').value=data.settings.payday||'';$('expectedIncome').value=data.settings.expectedIncome||0;
+  $('payday').addEventListener('change',()=>{data.settings.payday=$('payday').value;persist()});
+  $('expectedIncome').addEventListener('change',()=>{data.settings.expectedIncome=Number($('expectedIncome').value)||0;persist()});
+  $('operationForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('opAmount').value);if(!Number.isFinite(amount)||amount<=0)return alert('Укажи сумму больше нуля.');if($('opType').value==='expense'&&amount>available())if(!confirm('Расход больше доступного остатка. Всё равно записать?'))return;data.transactions.push({id:nextId(),type:$('opType').value,amount,category:$('opCategory').value,date:$('opDate').value,note:$('opNote').value.trim()});persist();e.target.reset();$('opDate').value=today()});
+  window.deleteOp=id=>{if(confirm('Удалить операцию?')){data.transactions=data.transactions.filter(t=>Number(t.id)!==id);persist()}};
+  $('goalForm').addEventListener('submit',e=>{e.preventDefault();const name=$('newGoalName').value.trim();if(!name)return;if(data.pots.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Такая цель уже существует.');data.pots.push({id:nextId(),name,target:Number($('newGoalTarget').value)||0,balance:0});persist();e.target.reset()});
+  $('transferForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('transferAmount').value),name=$('potName').value.trim(),type=$('transferType').value;if(!Number.isFinite(amount)||amount<=0||!name)return alert('Проверь сумму и название цели.');let pot=data.pots.find(p=>p.name.toLowerCase()===name.toLowerCase());if(!pot&&type==='save'){pot={id:nextId(),name,target:0,balance:0};data.pots.push(pot)}if(!pot)return alert('Такой цели нет. Сначала создай её.');if(type==='save'){if(amount>available())return alert('Недостаточно доступных денег.');pot.balance+=amount}else{if(amount>pot.balance)return alert('В этой цели недостаточно средств.');pot.balance-=amount}data.transfers.push({id:nextId(),type,amount,name,date:today(),note:$('transferNote').value.trim()});persist();e.target.reset();$('potName').value=name});
+  $('budgetForm').addEventListener('submit',e=>{e.preventDefault();const v=Number($('budgetLimit').value);if(v<=0)return alert('Лимит должен быть больше нуля.');data.budgets[$('budgetCategory').value]=v;persist();e.target.reset()});
+  $('debtForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('debtAmount').value);if(amount<=0)return alert('Укажи сумму больше нуля.');data.debts.push({id:nextId(),type:$('debtType').value,amount,person:$('debtPerson').value.trim(),due:$('debtDue').value,note:$('debtNote').value.trim()});persist();e.target.reset()});
+  window.deleteDebt=id=>{const d=data.debts.find(x=>Number(x.id)===Number(id));if(!d)return;if(confirm('Удалить долг без записи о погашении? Это действие нельзя отменить.')){data.debts=data.debts.filter(x=>Number(x.id)!==Number(id));persist()}};
+  function recordDebtPayment(d,amount,kind){const remaining=Math.max(0,Number((Number(d.amount)-amount).toFixed(2)));data.debtHistory=data.debtHistory||[];const paymentId=nextId();data.debtHistory.push({id:paymentId,debtId:d.id,type:d.type,person:d.person,amount,date:today(),kind,remaining});data.transactions.push({id:nextId(),debtPaymentId:paymentId,type:d.type==='owe'?'expense':'income',amount:Number(amount),category:'Возврат долга',date:today(),note:(d.type==='owe'?'Возврат долга: ':'Возврат долга от: ')+(d.person||'без имени')});if(remaining<=0.000001)data.debts=data.debts.filter(x=>Number(x.id)!==Number(d.id));else d.amount=remaining;persist()}
+  window.partialRepayDebt=id=>{const d=data.debts.find(x=>Number(x.id)===Number(id));if(!d)return;const raw=prompt('Введи сумму частичного погашения. Остаток долга: '+money(d.amount));if(raw===null)return;const amount=Number(raw.replace(',','.'));if(!Number.isFinite(amount)||amount<=0)return alert('Введи корректную сумму больше нуля.');if(amount>=Number(d.amount))return alert('Для полного погашения используй кнопку «Погасить полностью».');if(!confirm('Записать погашение '+money(amount)+'? После него останется '+money(Number(d.amount)-amount)+'.'))return;recordDebtPayment(d,amount,'partial')};
+  window.fullRepayDebt=id=>{const d=data.debts.find(x=>Number(x.id)===Number(id));if(!d)return;if(!confirm('Подтвердить полное погашение долга '+safeText(d.person)+' на сумму '+money(d.amount)+'?'))return;recordDebtPayment(d,Number(d.amount),'full')};
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==btn.dataset.tab))}));
+  $('exportBtn').addEventListener('click',async()=>{try{await saveChain;const raw=localStorage.getItem(SECURE_KEY);if(!raw)throw new Error('Защищённое хранилище не найдено.');const parsed=JSON.parse(raw);if(!['encrypted-v1','encrypted-v2'].includes(parsed.format))throw new Error('Формат хранилища не распознан.');const blob=new Blob([raw],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='myfinance-encrypted-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){alert('Не удалось создать резервную копию: '+err.message)}});
+  $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const previousData=data;try{const x=JSON.parse(await f.text());let imported;if(x?.format==='encrypted-v1'||x?.format==='encrypted-v2'){const pw=prompt('Введи пароль, которым была защищена эта резервная копия:');if(pw===null)return;imported=(await decryptEnvelope(x,pw)).data;}else{if(!confirm('Это незашифрованная резервная копия старого формата. Импортировать её и сразу зашифровать?'))return;imported=normalizeData(x);}if(!confirm('Импорт заменит текущие данные. Продолжить?'))return;data=normalizeData(imported);await persist();alert('Данные импортированы и сохранены в зашифрованном виде.')}catch(err){data=previousData;render();alert('Не удалось импортировать копию. Текущие данные сохранены. Проверь пароль, формат и целостность файла.')}finally{e.target.value=''}});
+  render();$('securityGate').style.display='none';$('mainApp').style.visibility='visible';
+ }catch(err){$('securityTitle').textContent='Не удалось открыть MyFinance';$('securityDescription').textContent=err.message||'Произошла ошибка защиты.';$('securityForm').style.display='none';$('securityMessage').textContent='Исходные данные не удалялись, если проверка шифрования не завершилась успешно.';console.error(err);}
+}
+startApp();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker registration failed", err))); }
+</script>
+</body>
+</html>
