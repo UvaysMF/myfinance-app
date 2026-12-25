@@ -554,7 +554,7 @@ startApp();
 // Offline shell only: this worker caches the app files, never financial records.
 if ('serviceWorker' in navigator && window.isSecureContext) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/myfinance-app/sw.js', { scope: '/myfinance-app/' }).catch((error) => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((error) => {
       console.warn('MyFinance: не удалось включить офлайн-режим.', error);
     });
   });

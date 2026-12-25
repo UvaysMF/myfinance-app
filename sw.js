@@ -1,119 +1,56 @@
-
-const CACHE_PREFIX = 'myfinance-pwa-';
-const CACHE_VERSION = '6.0.3';
-const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
-const BASE_PATH = '/myfinance-app/';
-
-const REQUIRED_FILES = [
-  `${BASE_PATH}index.html`,
-  `${BASE_PATH}manifest.json`,
-  `${BASE_PATH}icon.svg`
+/* MyFinance 6.0.3 — offline application shell. Financial data is not cached here. */
+const CACHE_NAME = 'myfinance-shell-v6.0.3';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icons/icon-180.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png'
 ];
 
-const OPTIONAL_FILES = [
-  `${BASE_PATH}icons/icon-192.png`,
-  `${BASE_PATH}icons/icon-512.png`,
-  `${BASE_PATH}icons/icon-512-maskable.png`,
-  `${BASE_PATH}icons/icon-180.png`
-];
-
-function isWithinBasePath(pathname) {
-  return pathname.startsWith(BASE_PATH);
-}
-
-self.addEventListener('install', event => {
+self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-
-    try {
-      for (const file of REQUIRED_FILES) {
-        const response = await fetch(file, { cache: 'no-cache' });
-        if (!response.ok) {
-          throw new Error(`Не удалось загрузить ${file}`);
-        }
-        await cache.put(file, response);
-      }
-
-      await Promise.allSettled(
-        OPTIONAL_FILES.map(async file => {
-          const response = await fetch(file, { cache: 'no-cache' });
-          if (response.ok) {
-            await cache.put(file, response);
-          }
-        })
-      );
-
-      await self.skipWaiting();
-    } catch (error) {
-      await caches.delete(CACHE_NAME);
-      throw error;
-    }
+    await cache.addAll(APP_SHELL);
+    await self.skipWaiting();
   })());
 });
 
-self.addEventListener('activate', event => {
+self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-
-    await Promise.all(
-      keys
-        .filter(key =>
-          key.startsWith(CACHE_PREFIX) &&
-          key !== CACHE_NAME &&
-          /^myfinance-pwa-\d+\.\d+\.\d+$/.test(key)
-        )
-        .map(key => caches.delete(key))
-    );
-
+    await Promise.all(keys.filter((key) => key.startsWith('myfinance-shell-') && key !== CACHE_NAME).map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });
 
-self.addEventListener('fetch', event => {
+self.addEventListener('fetch', (event) => {
   const request = event.request;
-
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
-
-  if (
-    url.origin !== self.location.origin ||
-    !isWithinBasePath(url.pathname)
-  ) {
-    return;
-  }
-
+  if (url.origin !== self.location.origin) return;
+  // Network-first for navigations so GitHub Pages updates are picked up; cached app is the offline fallback.
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-        if (response.ok) {
+        if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put(`${BASE_PATH}index.html`, response.clone());
+          cache.put('./index.html', response.clone());
         }
         return response;
-      } catch {
-        return await caches.match(`${BASE_PATH}index.html`);
+      } catch (_) {
+        return (await caches.match('./index.html')) || (await caches.match('./'));
       }
     })());
     return;
   }
-
-  event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-
-    try {
-      const response = await fetch(request);
-
-      if (response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
-      }
-
-      return response;
-    } catch {
-      return caches.match(`${BASE_PATH}index.html`);
-    }
-  })());
+  // Cache-first only for the fixed local app shell. Do not intercept data or arbitrary requests.
+  const path = url.pathname;
+  const isShell = /\/(?:manifest\.json|sw\.js|icons\/(?:icon-(?:180|192|512|512-maskable)\.png))$/.test(path);
+  if (isShell) {
+    event.respondWith((async () => (await caches.match(request)) || fetch(request))());
+  }
 });
